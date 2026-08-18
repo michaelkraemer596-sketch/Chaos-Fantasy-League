@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>League of Chaos — Fantasy Football</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
+
+:root{
+  --ink:#15130f;
+  --ink-soft:#211d17;
+  --paper:#ece6d6;
+  --paper-dim:#dcd4bc;
+  --hazard:#f2c230;
+  --violet:#7b4fff;
+  --rust:#c0392b;
+  --storm:#4a4e58;
+  --green:#1f7a4d;
+  --line:rgba(21,19,15,0.16);
+  --font-display:'Anton', sans-serif;
+  --font-body:'Space Grotesk', sans-serif;
+  --font-mono:'Space Mono', monospace;
+  --radius: 2px;
+}
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--paper);
+  background-image:
+    repeating-linear-gradient(115deg, rgba(21,19,15,0.035) 0px, rgba(21,19,15,0.035) 1px, transparent 1px, transparent 7px);
+  color:var(--ink);
+  font-family:var(--font-body);
+  line-height:1.45;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{font-family:var(--font-display); text-transform:uppercase; letter-spacing:0.5px; margin:0;}
+p{margin:0;}
+a{color:inherit;}
+button{font-family:var(--font-body); cursor:pointer;}
+input,select{font-family:var(--font-body);}
+
+:focus-visible{ outline:3px solid var(--violet); outline-offset:2px; }
+
+.hazard-strip{ height:10px; background:repeating-linear-gradient(45deg, var(--hazard) 0 14px, var(--ink) 14px 28px); }
+
+/* ---------- HEADER ---------- */
+header{ background:var(--ink); color:var(--paper); padding:22px 24px 0; position:sticky; top:0; z-index:50; box-shadow:0 6px 14px rgba(0,0,0,0.25); }
+.header-top{ display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:14px; max-width:1180px; margin:0 auto; padding-bottom:16px; }
+.brand{display:flex; align-items:center; gap:14px;}
+.brand-mark{ width:52px; height:52px; background:var(--hazard); border-radius:50%; display:flex; align-items:center; justify-content:center; color:var(--ink); font-family:var(--font-display); font-size:22px; transform:rotate(-8deg); border:3px solid var(--ink); box-shadow:0 0 0 3px var(--paper); flex-shrink:0; }
+.brand-text h1{font-size:clamp(28px,4vw,42px); color:var(--paper); letter-spacing:1px;}
+.brand-text .tagline{font-family:var(--font-mono); font-size:12px; color:var(--hazard); letter-spacing:1.5px; text-transform:uppercase; margin-top:4px;}
+.header-badge{ font-family:var(--font-mono); background:var(--ink-soft); border:1px solid rgba(242,194,48,0.4); color:var(--hazard); padding:10px 16px; font-size:12px; letter-spacing:1px; white-space:nowrap; border-radius:var(--radius); }
+.header-badge b{color:var(--paper); font-size:15px;}
+
+nav{ max-width:1180px; margin:0 auto; display:flex; gap:4px; overflow-x:auto; scrollbar-width:none; }
+nav::-webkit-scrollbar{display:none;}
+nav button{ background:transparent; border:none; color:var(--paper-dim); padding:12px 18px; font-family:var(--font-mono); font-size:12.5px; letter-spacing:1.2px; text-transform:uppercase; border-bottom:3px solid transparent; white-space:nowrap; transition:color .15s; }
+nav button:hover{color:var(--paper);}
+nav button.active{color:var(--hazard); border-bottom-color:var(--hazard); font-weight:700;}
+
+/* ---------- LAYOUT ---------- */
+main{max-width:1180px; margin:0 auto; padding:38px 24px 90px;}
+.view{display:none;}
+.view.active{display:block; animation:fade .35s ease;}
+@keyframes fade{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+@media (prefers-reduced-motion: reduce){ .view.active{animation:none;} *{transition-duration:0.001ms !important; animation-duration:0.001ms !important;} }
+
+/* ---------- HOME ---------- */
+.hero{ display:grid; grid-template-columns:1.2fr 1fr; gap:36px; align-items:center; padding:20px 0 34px; border-bottom:3px solid var(--ink); }
+@media (max-width:800px){.hero{grid-template-columns:1fr;}}
+.hero h2{font-size:clamp(38px,6vw,64px); line-height:0.98;}
+.hero h2 .accent{color:var(--rust);}
+.hero .lede{font-size:17px; max-width:480px; margin-top:16px; color:var(--ink-soft);}
+.cta-row{display:flex; gap:12px; margin-top:26px; flex-wrap:wrap;}
+.btn{ border:2px solid var(--ink); padding:13px 22px; font-weight:700; font-size:13.5px; letter-spacing:0.6px; text-transform:uppercase; border-radius:var(--radius); transition:transform .12s, box-shadow .12s; background:var(--paper); }
+.btn:hover{transform:translate(-2px,-2px); box-shadow:4px 4px 0 var(--ink);}
+.btn-primary{background:var(--rust); color:var(--paper); border-color:var(--ink);}
+.btn-violet{background:var(--violet); color:var(--paper); border-color:var(--ink);}
+.btn-ghost{background:transparent;}
+.btn-sm{padding:8px 14px; font-size:12px;}
+.btn:disabled{opacity:0.4; cursor:not-allowed; transform:none; box-shadow:none;}
+
+.bracket-art{width:100%; filter:drop-shadow(6px 8px 0 rgba(0,0,0,0.15));}
+
+.overview-panel{ display:grid; grid-template-columns:repeat(3,1fr); gap:0; border:2px solid var(--ink); margin-top:30px; }
+.overview-panel > div{padding:18px 20px; border-right:2px solid var(--ink);}
+.overview-panel > div:last-child{border-right:none;}
+@media (max-width:750px){ .overview-panel{grid-template-columns:1fr;} .overview-panel > div{border-right:none; border-bottom:2px solid var(--ink);} .overview-panel > div:last-child{border-bottom:none;} }
+.ov-label{font-family:var(--font-mono); font-size:10.5px; letter-spacing:1px; text-transform:uppercase; color:var(--storm);}
+.ov-value{font-family:var(--font-display); font-size:19px; margin-top:3px;}
+.mission-quote{ font-family:var(--font-body); font-style:italic; font-size:15.5px; grid-column:1/-1; border-top:2px dashed var(--line); }
+.mission-quote cite{display:block; font-family:var(--font-mono); font-style:normal; font-size:11px; color:var(--rust); margin-top:8px; letter-spacing:0.5px;}
+
+.stat-row{display:grid; grid-template-columns:repeat(4,1fr); gap:0; margin-top:26px; border:2px solid var(--ink);}
+.stat{padding:22px 16px; border-right:2px solid var(--ink);}
+.stat:last-child{border-right:none;}
+.stat .num{font-family:var(--font-display); font-size:34px; color:var(--rust);}
+.stat .lbl{font-family:var(--font-mono); font-size:10.5px; letter-spacing:1px; text-transform:uppercase; color:var(--storm); margin-top:2px;}
+@media (max-width:700px){.stat-row{grid-template-columns:1fr 1fr;}}
+
+.section-label{ font-family:var(--font-mono); font-size:12px; letter-spacing:2px; text-transform:uppercase; color:var(--rust); display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+.section-label::before{content:''; width:22px; height:2px; background:var(--rust);}
+.section-heading{font-size:clamp(26px,3.6vw,36px); margin-bottom:22px;}
+
+/* ---------- JOIN / TICKETS ---------- */
+.ticket-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(250px,1fr)); gap:26px 20px; }
+.ticket{ position:relative; background:var(--paper); border:2px solid var(--ink); padding:18px 18px 16px; transform:rotate(var(--r,0deg)); transition:transform .15s; }
+.ticket:hover{transform:rotate(0deg) translateY(-2px);}
+.ticket::before, .ticket::after{ content:''; position:absolute; width:18px; height:18px; background:var(--paper-dim); background-image:repeating-linear-gradient(115deg, rgba(21,19,15,0.035) 0px, rgba(21,19,15,0.035) 1px, transparent 1px, transparent 7px); border-radius:50%; top:50%; transform:translateY(-50%); box-shadow:0 0 0 2px var(--ink) inset; }
+.ticket::before{left:-11px;}
+.ticket::after{right:-11px;}
+.ticket .pin{ position:absolute; top:-9px; left:50%; transform:translateX(-50%); width:14px; height:14px; border-radius:50%; background:var(--rust); border:2px solid var(--ink); }
+.ticket-num{font-family:var(--font-mono); font-size:11px; color:var(--storm); letter-spacing:1px;}
+.ticket-slot{font-family:var(--font-display); font-size:22px; margin:4px 0 10px;}
+.ticket.open .ticket-slot{color:var(--storm);}
+.ticket.claimed .ticket-slot{color:var(--ink);}
+.perf{border-top:2px dashed var(--line); margin:10px 0;}
+.ticket-meta{font-family:var(--font-mono); font-size:12px; color:var(--storm); display:flex; justify-content:space-between; margin-top:8px;}
+.swatch{width:14px; height:14px; border:2px solid var(--ink); display:inline-block; vertical-align:middle; margin-right:6px;}
+.ticket-form{display:none; margin-top:12px; gap:8px; flex-direction:column;}
+.ticket-form.show{display:flex;}
+.ticket-form input[type=text]{ border:2px solid var(--ink); background:var(--paper); padding:9px 10px; font-size:13px; }
+.ticket-form .row{display:flex; gap:8px; align-items:center;}
+.ticket-form input[type=color]{width:36px; height:36px; border:2px solid var(--ink); padding:2px; background:var(--paper);}
+.claim-note{font-family:var(--font-mono); font-size:11px; color:var(--storm);}
+
+.progress-wrap{margin-bottom:30px;}
+.progress-bar{height:16px; border:2px solid var(--ink); background:var(--paper); position:relative; overflow:hidden;}
+.progress-fill{height:100%; background:repeating-linear-gradient(45deg, var(--hazard) 0 10px, var(--rust) 10px 20px); width:0%; transition:width .4s;}
+.progress-text{font-family:var(--font-mono); font-size:12px; margin-top:6px; letter-spacing:0.5px;}
+
+/* ---------- DRAFT ROOM ---------- */
+.badge-row{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px;}
+.badge{font-family:var(--font-mono); font-size:11px; border:2px solid var(--ink); background:var(--paper-dim); padding:6px 11px; letter-spacing:0.5px; text-transform:uppercase;}
+
+.order-panel{border:2px solid var(--ink); padding:18px 20px; margin-bottom:22px; background:var(--paper);}
+.order-panel h3{font-size:16px; margin-bottom:6px;}
+.order-panel .claim-note{margin-bottom:14px;}
+.order-rows{display:grid; grid-template-columns:repeat(auto-fill, minmax(210px,1fr)); gap:10px; margin-bottom:14px;}
+.order-row{display:flex; align-items:center; gap:8px;}
+.order-row .pos-num{font-family:var(--font-mono); font-size:12px; width:22px; flex-shrink:0; color:var(--storm);}
+.order-row select{flex:1; border:2px solid var(--ink); padding:7px 8px; font-family:var(--font-mono); font-size:12px; background:#fff;}
+.order-actions{display:flex; gap:10px; flex-wrap:wrap;}
+.order-locked-note{font-family:var(--font-mono); font-size:12px; color:var(--green);}
+
+.draft-toolbar{ display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; background:var(--ink); color:var(--paper); padding:16px 20px; margin-bottom:20px; border-radius:var(--radius); }
+.onclock{display:flex; align-items:center; gap:14px; flex-wrap:wrap;}
+.onclock .tag{font-family:var(--font-mono); font-size:11px; color:var(--hazard); letter-spacing:1px; text-transform:uppercase;}
+.onclock .team-now{font-family:var(--font-display); font-size:22px;}
+.timer-block{display:flex; align-items:center; gap:10px;}
+.timer-display{font-family:var(--font-mono); font-size:26px; font-weight:700; color:var(--hazard); min-width:64px; text-align:center;}
+.timer-display.low{color:var(--rust); animation:pulse 1s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.4;}}
+.timer-btns{display:flex; gap:6px;}
+.timer-btns button{font-family:var(--font-mono); font-size:11px; border:2px solid var(--paper); background:transparent; color:var(--paper); padding:5px 9px;}
+.timer-btns button:hover{background:var(--paper); color:var(--ink);}
+
+.order-strip{display:flex; gap:6px; flex-wrap:wrap; margin:14px 0 20px;}
+.order-chip{ font-family:var(--font-mono); font-size:11px; padding:6px 10px; border:2px solid var(--ink); background:var(--paper); }
+.order-chip.done{opacity:0.35; text-decoration:line-through;}
+.order-chip.now{background:var(--hazard); font-weight:700;}
+
+.draft-layout{display:grid; grid-template-columns:1.5fr 1fr; gap:24px;}
+@media (max-width:900px){.draft-layout{grid-template-columns:1fr;}}
+
+.pool-controls{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;}
+.chip-filter{ font-family:var(--font-mono); font-size:11.5px; padding:7px 13px; border:2px solid var(--ink); background:var(--paper); text-transform:uppercase; letter-spacing:0.5px; }
+.chip-filter.active{background:var(--violet); color:var(--paper);}
+.search-box{flex:1; min-width:160px; border:2px solid var(--ink); padding:8px 10px; font-family:var(--font-mono); font-size:12px; background:var(--paper);}
+
+.pool-table{width:100%; border-collapse:collapse; font-family:var(--font-mono); font-size:12.5px;}
+.pool-table th{ text-align:left; font-size:10.5px; text-transform:uppercase; letter-spacing:1px; color:var(--storm); border-bottom:2px solid var(--ink); padding:8px 6px; }
+.pool-table td{padding:8px 6px; border-bottom:1px solid var(--line);}
+.pool-scroll{max-height:520px; overflow-y:auto; border:2px solid var(--ink);}
+.pool-scroll table{margin:0;}
+.pool-scroll th{position:sticky; top:0; background:var(--paper); z-index:2;}
+.pos-pill{display:inline-block; font-size:10px; font-weight:700; padding:2px 6px; border-radius:2px; color:var(--paper);}
+.pos-QB{background:var(--rust);} .pos-RB{background:var(--violet);} .pos-WR{background:#1f7a4d;} .pos-TE{background:#b0761e;} .pos-DST{background:var(--storm);} .pos-K{background:#8a5a2b;}
+.draft-btn{ font-family:var(--font-mono); font-size:11px; border:2px solid var(--ink); background:var(--hazard); padding:5px 10px; font-weight:700; }
+.draft-btn:disabled{background:var(--paper-dim); opacity:0.5;}
+.tag-flavor{font-size:10.5px; color:var(--storm); font-style:italic;}
+
+.rosters-wrap{display:flex; flex-direction:column; gap:10px; max-height:520px; overflow-y:auto;}
+.roster-card{border:2px solid var(--ink); padding:10px 12px; background:var(--paper);}
+.roster-card.current{border-color:var(--rust); box-shadow:0 0 0 2px var(--rust) inset;}
+.roster-card h4{font-size:13px; display:flex; justify-content:space-between; align-items:center;}
+.roster-card h4 .swatch{margin-left:6px;}
+.roster-list{font-family:var(--font-mono); font-size:11px; margin-top:6px; color:var(--ink-soft); display:flex; flex-wrap:wrap; gap:4px;}
+.roster-pick{background:var(--paper-dim); padding:2px 6px; border-radius:2px;}
+
+/* ---------- RULEBOOK ---------- */
+.subnav{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:26px; border-bottom:2px solid var(--ink); padding-bottom:12px;}
+.subnav button{ font-family:var(--font-mono); font-size:11.5px; letter-spacing:0.6px; text-transform:uppercase; padding:9px 15px; border:2px solid var(--ink); background:var(--paper); }
+.subnav button.active{background:var(--ink); color:var(--hazard);}
+.subview{display:none;}
+.subview.active{display:block;}
+
+.panel{border:2px solid var(--ink); background:var(--paper); padding:22px; margin-bottom:22px;}
+.panel h3{font-size:18px; margin-bottom:14px; border-bottom:2px solid var(--ink); padding-bottom:10px;}
+.panel h4{font-size:14px; margin:18px 0 8px;}
+.field{margin-bottom:16px;}
+.field label{display:block; font-family:var(--font-mono); font-size:11px; text-transform:uppercase; letter-spacing:0.8px; color:var(--storm); margin-bottom:6px;}
+.field select, .field input[type=number]{ width:100%; border:2px solid var(--ink); background:#fff; padding:9px 10px; font-family:var(--font-mono); font-size:13px; }
+.roster-inputs{display:grid; grid-template-columns:repeat(4,1fr); gap:10px;}
+.roster-inputs .field{margin-bottom:0;}
+.roster-inputs input{width:100%;}
+@media (max-width:600px){.roster-inputs{grid-template-columns:repeat(2,1fr);}}
+.roster-total{font-family:var(--font-mono); font-size:12.5px; margin-top:10px; color:var(--storm);}
+.roster-total b{color:var(--ink);}
+
+.callout{border:2px dashed var(--ink); background:var(--paper-dim); padding:12px 14px; font-size:13px; margin-bottom:16px;}
+.callout b{color:var(--rust);}
+
+.score-table{width:100%; border-collapse:collapse; font-family:var(--font-mono); font-size:12.5px; margin-bottom:6px;}
+.score-table th{text-align:left; font-size:10px; text-transform:uppercase; letter-spacing:1px; color:var(--storm); border-bottom:2px solid var(--ink); padding:6px;}
+.score-table td{padding:6px; border-bottom:1px solid var(--line);}
+.score-table .pt.pos{color:var(--green); font-weight:700;}
+.score-table .pt.neg{color:var(--rust); font-weight:700;}
+.score-section{margin-bottom:22px;}
+
+.chaos-clause{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; border:2px solid var(--ink); padding:12px 14px; margin-bottom:10px; background:var(--paper); }
+.chaos-clause p{font-size:13px; margin-top:3px;}
+.chaos-clause .cc-title{font-weight:700; font-size:13.5px; font-family:var(--font-display); letter-spacing:0.4px;}
+.switch{position:relative; width:38px; height:20px; flex-shrink:0;}
+.switch input{opacity:0; width:0; height:0;}
+.slider-toggle{position:absolute; inset:0; background:var(--paper-dim); border:2px solid var(--ink); cursor:pointer; transition:.15s;}
+.slider-toggle::before{content:''; position:absolute; width:12px; height:12px; left:2px; top:2px; background:var(--ink); transition:.15s;}
+.switch input:checked + .slider-toggle{background:var(--violet);}
+.switch input:checked + .slider-toggle::before{transform:translateX(16px); background:var(--paper);}
+
+.custom-add{display:flex; gap:8px; margin-top:14px; flex-wrap:wrap;}
+.custom-add input{flex:1; min-width:150px; border:2px solid var(--ink); padding:9px 10px; font-size:13px;}
+
+.score-input-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(190px,1fr)); gap:8px; margin:14px 0;}
+.score-input-row{display:flex; align-items:center; gap:6px; border:2px solid var(--ink); padding:6px 8px; background:#fff;}
+.score-input-row span{font-family:var(--font-mono); font-size:11px; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.score-input-row input{width:60px; border:2px solid var(--ink); padding:5px 6px; font-family:var(--font-mono); font-size:12px;}
+.dice-log{margin-top:16px; border-top:2px dashed var(--line); padding-top:12px;}
+.dice-log h4{font-size:13px; margin-bottom:8px;}
+.dice-log-row{font-family:var(--font-mono); font-size:12px; padding:5px 0; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;}
+.dice-log-rank{color:var(--storm); width:100%; font-size:10.5px; text-transform:uppercase; letter-spacing:0.5px; margin-top:6px;}
+
+.tbd-row{display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--line); padding:10px 0; font-size:13.5px;}
+.tbd-tag{font-family:var(--font-mono); font-size:10.5px; background:var(--hazard); border:2px solid var(--ink); padding:2px 8px; letter-spacing:0.5px;}
+
+.stakes-grid{display:grid; grid-template-columns:1fr 1fr; gap:20px;}
+@media (max-width:750px){.stakes-grid{grid-template-columns:1fr;}}
+.stakes-item{border:2px solid var(--ink); padding:14px 16px;}
+.stakes-item .ov-label{margin-bottom:4px;}
+
+.pile-table{width:100%; border-collapse:collapse; font-family:var(--font-mono); font-size:13px; margin-top:10px;}
+.pile-table th{text-align:left; border-bottom:2px solid var(--ink); padding:6px; font-size:10.5px; text-transform:uppercase; color:var(--storm);}
+.pile-table td{padding:6px; border-bottom:1px solid var(--line);}
+.pile-add{display:flex; gap:8px; margin-top:10px;}
+.pile-add input{border:2px solid var(--ink); padding:8px 9px; font-size:12.5px;}
+.pile-add input[type=text]{flex:1;}
+.pile-add input[type=number]{width:70px;}
+
+.toast{ position:fixed; bottom:24px; right:24px; background:var(--ink); color:var(--hazard); font-family:var(--font-mono); font-size:12.5px; padding:12px 18px; border:2px solid var(--hazard); border-radius:var(--radius); transform:translateY(20px); opacity:0; transition:.25s; z-index:200; letter-spacing:0.5px; max-width:300px; }
+.toast.show{transform:translateY(0); opacity:1;}
+
+footer{border-top:3px solid var(--ink); padding:26px 24px; font-family:var(--font-mono); font-size:11.5px; color:var(--storm); text-align:center;}
+footer b{color:var(--ink);}
+</style>
+</head>
+<body>
+
+<div class="hazard-strip"></div>
+<header>
+  <div class="header-top">
+    <div class="brand">
+      <div class="brand-mark">LC</div>
+      <div class="brand-text">
+        <h1>League of Chaos</h1>
+        <div class="tagline">12 owners. zero mercy. one Smash Bros. gauntlet.</div>
+      </div>
+    </div>
+    <div class="header-badge" id="headerBadge"><b>0 / 12</b> teams locked in</div>
+  </div>
+  <nav>
+    <button class="active" data-view="home">Home</button>
+    <button data-view="join">Join the League</button>
+    <button data-view="draft">Draft Room</button>
+    <button data-view="rules">Rulebook</button>
+  </nav>
+</header>
+
+<main>
+
+  <!-- HOME -->
+  <section class="view active" id="view-home">
+    <div class="hero">
+      <div>
+        <h2>Order is<br>for other<br><span class="accent">leagues.</span></h2>
+        <p class="lede">League of Chaos is a 12-team custom fantasy football league, run on our own rulebook — half-PPR scoring buried under a pile of added and removed points, plus a set of Weekly Insanity Rules that nobody's real commissioner would ever approve.</p>
+        <div class="cta-row">
+          <button class="btn btn-primary" data-goto="join">Claim a Team</button>
+          <button class="btn btn-violet" data-goto="draft">Enter Draft Room</button>
+          <button class="btn btn-ghost" data-goto="rules">Read the Rulebook</button>
+        </div>
+      </div>
+      <div>
+        <svg class="bracket-art" viewBox="0 0 260 220" xmlns="http://www.w3.org/2000/svg">
+          <rect x="4" y="4" width="252" height="212" fill="#ece6d6" stroke="#15130f" stroke-width="4"/>
+          <g font-family="Space Mono" font-size="10" fill="#15130f">
+            <text x="16" y="22">ELIMINATION ORDER</text>
+          </g>
+          <g stroke="#15130f" stroke-width="2">
+            <line x1="16" y1="34" x2="244" y2="34"/>
+          </g>
+          <g font-family="Space Mono" font-size="11" fill="#15130f">
+            <text x="16" y="52">01 · FIRST OUT</text>
+            <text x="16" y="72">02</text>
+            <text x="16" y="92">03</text>
+            <text x="16" y="112">…</text>
+            <text x="16" y="132">10</text>
+            <text x="16" y="152">11</text>
+          </g>
+          <g font-family="Anton" font-size="15" fill="#c0392b">
+            <text x="16" y="182">12 · LAST OUT</text>
+          </g>
+          <text x="16" y="202" font-family="Space Mono" font-size="9.5" fill="#4a4e58">FIRST ELIMINATED DRAFTS FIRST</text>
+          <polygon points="230,44 220,64 240,64" fill="#f2c230" stroke="#15130f" stroke-width="2"/>
+          <polygon points="230,150 220,130 240,130" fill="#7b4fff" stroke="#15130f" stroke-width="2"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="overview-panel">
+      <div><div class="ov-label">Commissioner</div><div class="ov-value">Michael Kraemer</div></div>
+      <div><div class="ov-label">Secretary</div><div class="ov-value">Evan Newsome</div></div>
+      <div><div class="ov-label">League size</div><div class="ov-value">12 Teams</div></div>
+      <div class="mission-quote">
+        "The purpose of the League of Chaos is to remove any semblance of control or consistency from your weekly lineup. If you feel enraged, helpless, or insane, the league is doing its job."
+        <cite>— *Gandhi*</cite>
+      </div>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat"><div class="num" id="statTeams">0/12</div><div class="lbl">Teams signed up</div></div>
+      <div class="stat"><div class="num" id="statPicks">0</div><div class="lbl">Picks made</div></div>
+      <div class="stat"><div class="num" id="statClauses">0</div><div class="lbl">Insanity rules active</div></div>
+      <div class="stat"><div class="num" id="statPile">0</div><div class="lbl">Shotguns owed</div></div>
+    </div>
+  </section>
+
+  <!-- JOIN -->
+  <section class="view" id="view-join">
+    <div class="section-label">Sign-up sheet</div>
+    <h2 class="section-heading">Claim your ticket</h2>
+    <div class="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" id="joinProgressFill"></div></div>
+      <div class="progress-text" id="joinProgressText">0 of 12 slots claimed</div>
+    </div>
+    <div class="ticket-grid" id="ticketGrid"></div>
+  </section>
+
+  <!-- DRAFT -->
+  <section class="view" id="view-draft">
+    <div class="section-label">War room</div>
+    <h2 class="section-heading">Draft Room</h2>
+
+    <div class="badge-row">
+      <div class="badge">Snake draft</div>
+      <div class="badge">90-second clock</div>
+      <div class="badge">No keeper / dynasty</div>
+      <div class="badge" id="roundsBadge">14 rounds</div>
+    </div>
+
+    <div class="order-panel" id="orderPanel">
+      <h3>Set the draft order</h3>
+      <p class="claim-note">Real order comes from tonight's Super Smash Bros. gauntlet — one stock-3, no-items, level-1-CPU knockout per owner. First eliminated drafts first; last eliminated drafts last. Enter that result below.</p>
+      <div class="order-rows" id="orderRows"></div>
+      <div class="order-actions">
+        <button class="btn btn-primary btn-sm" id="lockOrderBtn">Lock draft order</button>
+        <button class="btn btn-ghost btn-sm" id="fillRandomBtn">Fill randomly (testing only)</button>
+      </div>
+      <div class="order-locked-note" id="orderLockedNote" style="display:none;"></div>
+    </div>
+
+    <div class="draft-toolbar">
+      <div class="onclock">
+        <span class="tag">On the clock</span>
+        <span class="team-now" id="onClockTeam">Set the order to begin</span>
+      </div>
+      <div class="timer-block">
+        <div class="tag" id="pickMeta">ROUND — · PICK —</div>
+        <div class="timer-display" id="timerDisplay">1:30</div>
+        <div class="timer-btns">
+          <button id="timerStartBtn">Start</button>
+          <button id="timerResetBtn">Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="order-strip" id="orderStrip"></div>
+
+    <div class="draft-layout">
+      <div>
+        <div class="pool-controls" id="posFilters"></div>
+        <input class="search-box" id="playerSearch" type="text" placeholder="Search free agents…">
+        <div class="pool-scroll" style="margin-top:10px;">
+          <table class="pool-table">
+            <thead><tr><th>Player</th><th>Pos</th><th>CP</th><th>Chaos Tag</th><th></th></tr></thead>
+            <tbody id="poolBody"></tbody>
+          </table>
+        </div>
+        <div style="margin-top:10px; display:flex; gap:10px;">
+          <button class="btn btn-ghost btn-sm" id="autopickBtn">Force autopick (time's up)</button>
+          <button class="btn btn-ghost btn-sm" id="resetDraftBtn">Reset draft</button>
+        </div>
+      </div>
+      <div class="rosters-wrap" id="rostersWrap"></div>
+    </div>
+  </section>
+
+  <!-- RULES -->
+  <section class="view" id="view-rules">
+    <div class="section-label">Commissioner's desk</div>
+    <h2 class="section-heading">The Rulebook</h2>
+
+    <div class="subnav">
+      <button class="active" data-sub="draftrules">Draft Rules</button>
+      <button data-sub="scoring">Roster &amp; Scoring</button>
+      <button data-sub="insanity">Weekly Insanity</button>
+      <button data-sub="season">Season</button>
+      <button data-sub="stakes">Stakes &amp; Conduct</button>
+    </div>
+
+    <!-- DRAFT RULES -->
+    <div class="subview active" id="sub-draftrules">
+      <div class="panel">
+        <h3>How the order is set</h3>
+        <p>Each owner selects a Nintendo Switch Super Smash Bros. character, played by a level-1 CPU. All 12 CPUs battle it out in a 3-stock, no-time, no-items knockout. Elimination order becomes draft order:</p>
+        <div class="callout" style="margin-top:14px;">First eliminated drafts <b>first</b>. Last eliminated (the "winner") drafts <b>last</b>.</div>
+      </div>
+      <div class="panel">
+        <h3>Draft format</h3>
+        <div class="badge-row" style="margin-bottom:0;">
+          <div class="badge">Snake draft</div>
+          <div class="badge">90 seconds per pick</div>
+          <div class="badge">No keepers</div>
+          <div class="badge">No dynasty</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROSTER & SCORING -->
+    <div class="subview" id="sub-scoring">
+      <div class="panel">
+        <h3>Roster format</h3>
+        <div class="roster-inputs">
+          <div class="field"><label>QB</label><input type="number" id="r_QB" value="1" min="0" max="3"></div>
+          <div class="field"><label>RB</label><input type="number" id="r_RB" value="2" min="0" max="5"></div>
+          <div class="field"><label>WR</label><input type="number" id="r_WR" value="2" min="0" max="5"></div>
+          <div class="field"><label>TE</label><input type="number" id="r_TE" value="1" min="0" max="3"></div>
+          <div class="field"><label>Flex</label><input type="number" id="r_FLEX" value="1" min="0" max="3"></div>
+          <div class="field"><label>D/ST</label><input type="number" id="r_DST" value="1" min="0" max="2"></div>
+          <div class="field"><label>Kicker</label><input type="number" id="r_K" value="1" min="0" max="2"></div>
+          <div class="field"><label>Bench</label><input type="number" id="r_BENCH" value="5" min="0" max="10"></div>
+        </div>
+        <div class="roster-total">Total roster spots: <b id="rosterTotal">14</b> — no IR spots. This also sets the number of draft rounds.</div>
+        <div class="callout" style="margin-top:14px;"><b>Added by site:</b> the original rulebook's roster line didn't list a kicker, but the "Wandering Kickers" rule assumes every team has one — so a K slot is included here.</div>
+        <button class="btn btn-primary btn-sm" style="margin-top:6px;" id="saveRosterBtn">Save roster format</button>
+      </div>
+
+      <div class="panel">
+        <h3>Scoring system</h3>
+        <div class="callout"><b>Base scoring is labeled Half-PPR</b> — but the Added Points list below explicitly awards 1 full point per reception on top of the yardage and first-down bonuses. Shown exactly as written in the rulebook; the league may want to reconcile that before Week 1.</div>
+
+        <div class="score-section">
+          <h4>Passing</h4>
+          <table class="score-table">
+            <tr><td>Completion</td><td class="pt pos">+1</td></tr>
+            <tr><td>Incompletion</td><td class="pt neg">−1</td></tr>
+            <tr><td>Passing 1st down</td><td class="pt pos">+0.5</td></tr>
+            <tr><td>Every 15 passing yards</td><td class="pt pos">+1</td></tr>
+            <tr><td>Passing TD</td><td class="pt pos">+6</td></tr>
+            <tr><td>Interception thrown</td><td class="pt neg">−3</td></tr>
+            <tr><td>Pick-six thrown</td><td class="pt neg">−7</td></tr>
+            <tr><td>Sack taken</td><td class="pt neg">−3</td></tr>
+          </table>
+        </div>
+
+        <div class="score-section">
+          <h4>Rushing</h4>
+          <table class="score-table">
+            <tr><td>Rushing TD</td><td class="pt pos">+7</td></tr>
+            <tr><td>Rushing 1st down</td><td class="pt pos">+1</td></tr>
+            <tr><td>Every 5 rushing yards</td><td class="pt pos">+1</td></tr>
+          </table>
+        </div>
+
+        <div class="score-section">
+          <h4>Receiving</h4>
+          <table class="score-table">
+            <tr><td>Reception (PPR)</td><td class="pt pos">+1</td></tr>
+            <tr><td>Receiving TD</td><td class="pt pos">+6</td></tr>
+            <tr><td>Receiving 1st down</td><td class="pt pos">+1</td></tr>
+            <tr><td>Every 5 receiving yards</td><td class="pt pos">+1</td></tr>
+            <tr><td>Reception of 10–19 yds</td><td class="pt pos">+1</td></tr>
+            <tr><td>Reception of 20–29 yds</td><td class="pt pos">+2</td></tr>
+            <tr><td>Reception of 30–39 yds</td><td class="pt pos">+3</td></tr>
+            <tr><td>Reception of 40+ yds</td><td class="pt pos">+4</td></tr>
+          </table>
+        </div>
+
+        <div class="score-section">
+          <h4>Any long touchdown (pass, rush, or catch)</h4>
+          <table class="score-table">
+            <tr><td>40+ yard TD bonus</td><td class="pt pos">+10</td></tr>
+            <tr><td>50+ yard TD bonus</td><td class="pt pos">+15</td></tr>
+          </table>
+        </div>
+
+        <div class="score-section">
+          <h4>Fumbles (any position)</h4>
+          <table class="score-table">
+            <tr><td>Fumble</td><td class="pt neg">−2</td></tr>
+            <tr><td>Fumble lost</td><td class="pt neg">−5</td></tr>
+          </table>
+        </div>
+
+        <div class="score-section">
+          <h4>Kicking</h4>
+          <table class="score-table">
+            <tr><td>Made extra point</td><td class="pt pos">+1</td></tr>
+            <tr><td>Missed extra point</td><td class="pt neg">−10</td></tr>
+            <tr><td>Field goal, 0–19 yds</td><td class="pt pos">+1</td></tr>
+            <tr><td>Field goal, 20–29 yds</td><td class="pt pos">+2</td></tr>
+            <tr><td>Field goal, 30–39 yds</td><td class="pt pos">+3</td></tr>
+            <tr><td>Field goal, 40+ yds (pattern continues)</td><td class="pt pos">+4 and up</td></tr>
+            <tr><td>Missed FG, 0–19 yds</td><td class="pt neg">−1</td></tr>
+            <tr><td>Missed FG, 20–29 yds</td><td class="pt neg">−2</td></tr>
+            <tr><td>Missed FG, 30–39 yds</td><td class="pt neg">−3</td></tr>
+            <tr><td>Missed FG, 40+ yds (pattern continues)</td><td class="pt neg">−4 and up</td></tr>
+          </table>
+        </div>
+
+        <div class="score-section">
+          <h4>Defense / Special Teams</h4>
+          <table class="score-table">
+            <tr><td>Defensive TD</td><td class="pt pos">+7</td></tr>
+            <tr><td>Sack</td><td class="pt pos">+3</td></tr>
+            <tr><td>Every yard of a sack</td><td class="pt pos">+0.5</td></tr>
+            <tr><td>Interception (+0.5/yard returned)</td><td class="pt pos">+3</td></tr>
+            <tr><td>Fumble recovery (+0.5/yard returned)</td><td class="pt pos">+3</td></tr>
+            <tr><td>Tackle for loss</td><td class="pt pos">+1</td></tr>
+            <tr><td>Safety</td><td class="pt pos">+5</td></tr>
+            <tr><td>Blocked kick</td><td class="pt pos">+5</td></tr>
+          </table>
+        </div>
+
+        <div class="score-section">
+          <h4>Wildcard bonuses (any player)</h4>
+          <table class="score-table">
+            <tr><td>Player leaves injured before halftime</td><td class="pt pos">+10</td></tr>
+            <tr><td>Player's game ends in a palindrome score (e.g. 31–13)</td><td class="pt pos">+11</td></tr>
+            <tr><td>Player is ejected</td><td class="pt pos">+20</td></tr>
+            <tr><td>QB makes a tackle</td><td class="pt pos">+50</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- WEEKLY INSANITY -->
+    <div class="subview" id="sub-insanity">
+      <div class="callout">Lineups lock <b>Thursday 12:01am</b> and stay locked until <b>Tuesday 12:00am</b>, except for automated roster moves triggered by the rules below.</div>
+
+      <div class="panel" id="dicePanel">
+        <h3>Run the Dice Roll of Betrayal</h3>
+        <p style="font-size:13px; margin-bottom:6px;">This automates the full trickle: rank every team by this week's score, roll a 7-sided die for the slot (1=QB, 2=RB1, 3=RB2, 4=WR1, 5=WR2, 6=TE, 7=FLEX), then that slot's player moves down one rank at a time — highest scorer's player to 2nd place, 2nd's to 3rd, and so on, until the lowest scorer's player wraps all the way around to the highest scorer.</p>
+        <div class="callout" style="margin-top:10px;"><b>Heads up:</b> this runs the rule logic for real against whatever scores you enter below and actually moves the players on team rosters. It can't pull live NFL stats or fire itself automatically every real Tuesday — this chat environment can't host a persistent backend or a stats-API connection. Enter each team's weekly score (from wherever you're tracking it) and click Roll to execute that week's move.</div>
+        <div class="score-input-grid" id="diceScoreGrid"></div>
+        <div class="order-actions" style="margin-top:6px;">
+          <button class="btn btn-primary btn-sm" id="rollDiceBtn">Roll Tuesday's dice</button>
+          <button class="btn btn-ghost btn-sm" id="randomScoresBtn">Fill random scores (testing)</button>
+        </div>
+        <div id="diceResult"></div>
+      </div>
+
+      <div id="insanityList"></div>
+
+      <div class="panel">
+        <h3>Propose a new rule — The Book of Rules</h3>
+        <p style="font-size:13px; margin-bottom:12px;">Rules can be added or changed mid-season with a majority vote. Whoever proposes the change adds a shotgunned beer to their pile, payable at the season-end banquet.</p>
+        <div class="custom-add">
+          <input type="text" id="customClauseName" placeholder="Proposed by (your name)">
+          <input type="text" id="customClauseInput" placeholder="Describe the new rule…" style="flex:2;">
+          <button class="btn btn-sm btn-violet" id="addClauseBtn">Propose rule</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEASON -->
+    <div class="subview" id="sub-season">
+      <div class="panel">
+        <h3>Regular season</h3>
+        <div class="tbd-row"><span>Schedule / divisions</span><span class="tbd-tag">TBD</span></div>
+        <div class="tbd-row"><span>Waivers &amp; free agency</span><span class="tbd-tag">TBD</span></div>
+        <div class="tbd-row"><span>Consolation bracket / Toilet Bowl</span><span class="tbd-tag">TBD</span></div>
+        <div class="tbd-row"><span>Playoff format</span><span style="font-family:var(--font-mono); font-size:12.5px;">Top 4 regular-season records</span></div>
+      </div>
+      <div class="panel">
+        <h3>Trades</h3>
+        <p style="font-size:13.5px;">A trade is only official once both parties confirm on a <b>group FaceTime</b> (for proof) and each owner <b>shotguns a beer</b> in agreement.</p>
+      </div>
+    </div>
+
+    <!-- STAKES & CONDUCT -->
+    <div class="subview" id="sub-stakes">
+      <div class="stakes-grid">
+        <div class="stakes-item"><div class="ov-label">Buy-in</div><div class="ov-value" style="font-size:16px;">$0</div><p style="font-size:12.5px; margin-top:6px;">However — the losers split the cost of the winner's steak dinner, on top of their own meal.</p></div>
+        <div class="stakes-item"><div class="ov-label">Prize</div><div class="ov-value" style="font-size:16px;">Steak dinner</div><p style="font-size:12.5px; margin-top:6px;">At the season-end banquet, held at Highland Tap.</p></div>
+      </div>
+      <div class="panel" style="margin-top:20px;">
+        <h3>Last place punishment</h3>
+        <ul style="font-size:13.5px; padding-left:18px; margin:0;">
+          <li>Must attend the Highland Tap banquet</li>
+          <li>Wears whatever clothing, outfit, or makeup the winner demands</li>
+          <li>Orders and eats only what the winner demands (up to a $50 limit — could be nothing but water)</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>The Shotgun Pile</h3>
+        <p style="font-size:13px;">Anyone who proposed a rule change during the season owes that many shotgunned beers, due within an hour of the banquet. Proposals from the Weekly Insanity tab land here automatically.</p>
+        <table class="pile-table" id="pileTable"></table>
+        <div class="pile-add">
+          <input type="text" id="pileName" placeholder="Name">
+          <input type="number" id="pileCount" placeholder="Add" min="1" value="1">
+          <button class="btn btn-sm btn-ghost" id="pileAddBtn">Add to pile</button>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>League conduct</h3>
+        <p style="font-size:14px;">Don't be a jerk — this league is a joke. But weekly deadlines are strict: get your lineup locked before Thursday 12:01am.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <b>League of Chaos</b> — a 12-team custom fantasy football league, structured like a mainstream fantasy platform with its own house rulebook layered on top.<br>
+  Front-end demo: all data lives in this browser tab and resets on reload. A real deployment would connect this to a backend and database.
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   STATE
+========================================================= */
+const TEAM_COUNT = 12;
+const POSITIONS = ['QB','RB','WR','TE','DST','K'];
+const POS_LABEL = {QB:'QB',RB:'RB',WR:'WR',TE:'TE',DST:'D/ST',K:'K'};
+
+const state = {
+  teams: Array.from({length: TEAM_COUNT}, (_,i)=>({slot:i+1, claimed:false, name:null, manager:null, color:null, motto:null})),
+  players: [],
+  draftOrder: null, // array of slot indices once locked
+  orderLocked: false,
+  draftStarted: false,
+  currentPick: 0,
+  totalRounds: 14,
+  picks: [],
+  posFilter: 'ALL',
+  searchTerm: '',
+  clauses: [],
+  shotgunPile: {}, // name -> count
+  timer: { seconds:90, running:false, interval:null }
+};
+
+/* =========================================================
+   PLAYER NAME / DATA GENERATION (chaos-flavored, fictional)
+========================================================= */
+const FIRST = ["Blaze","Rook","Cass","Talon","Onyx","Zane","Kade","Roux","Wren","Jax","Kai","Nyx","Ash","Finch","Rex","Dax","Sable","Vex","Orin","Piper","Ryder","Fenn","Coen","Slate","Lux","Ryn","Cade","Nash","Vale","Storm"];
+const LAST = ["Thornwood","Ferro","Wraith","Havoc","Cyclone","Vortex","Shrapnel","Nova","Fang","Ember","Rook","Grimshaw","Kestrel","Blackwire","Sundstrom","Ironvale","Quill","Dune","Marrow","Halcyon","Wildfire","Cross","Rendell","Steelgrave","Larkspur","Foxglove","Brambling","Wolfrend","Ashgrove","Nightshade"];
+const CHAOS_TAGS = ["Wildcard","Momentum Thief","Clutch Gremlin","Turnover Machine","Redzone Menace","Fumble Bait","Garbage-Time King","Chain Mover","Boom-or-Bust","Waiver Ghost","Snap-Count Riddle","Injury Report Regular"];
+
+function randRange(min,max){return Math.round((Math.random()*(max-min)+min)*10)/10;}
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)];}
+
+function generatePlayers(){
+  const counts = {QB:24, RB:60, WR:70, TE:24, DST:16, K:16};
+  const cpRange = {QB:[16,32], RB:[6,26], WR:[5,24], TE:[3,16], DST:[3,12], K:[3,10]};
+  const used = new Set();
+  const players = [];
+  let id = 1;
+  POSITIONS.forEach(pos=>{
+    for(let i=0;i<counts[pos];i++){
+      let name; let tries=0;
+      do{ name = pick(FIRST)+" "+pick(LAST); tries++; } while(used.has(name) && tries<50);
+      used.add(name);
+      const [lo,hi] = cpRange[pos];
+      players.push({ id:id++, name: pos==='DST' ? name.split(' ')[1]+" D/ST" : name, pos, cp: randRange(lo,hi), tag: pick(CHAOS_TAGS), drafted:false });
+    }
+  });
+  players.sort((a,b)=>b.cp-a.cp);
+  return players;
+}
+
+/* =========================================================
+   NAV
+========================================================= */
+document.querySelectorAll('nav button').forEach(btn=>{ btn.addEventListener('click', ()=> switchView(btn.dataset.view)); });
+document.querySelectorAll('[data-goto]').forEach(btn=>{ btn.addEventListener('click', ()=> switchView(btn.dataset.goto)); });
+function switchView(view){
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active', b.dataset.view===view));
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active', v.id==='view-'+view));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('.subnav button').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.subnav button').forEach(b=>b.classList.toggle('active', b===btn));
+    document.querySelectorAll('.subview').forEach(v=>v.classList.toggle('active', v.id==='sub-'+btn.dataset.sub));
+  });
+});
+
+/* =========================================================
+   TOAST
+========================================================= */
+let toastTimer;
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 2600);
+}
+
+/* =========================================================
+   JOIN THE LEAGUE
+========================================================= */
+function renderTickets(){
+  const grid = document.getElementById('ticketGrid');
+  grid.innerHTML = '';
+  state.teams.forEach((team, idx)=>{
+    const rot = (idx % 2 === 0) ? '-1.4deg' : '1.2deg';
+    const el = document.createElement('div');
+    el.className = 'ticket ' + (team.claimed ? 'claimed' : 'open');
+    el.style.setProperty('--r', rot);
+    el.innerHTML = `
+      <div class="pin"></div>
+      <div class="ticket-num">TICKET NO. ${String(team.slot).padStart(2,'0')}</div>
+      <div class="ticket-slot">${team.claimed ? team.name : 'Open slot'}</div>
+      ${team.claimed ? `
+        <div class="perf"></div>
+        <div class="ticket-meta"><span><span class="swatch" style="background:${team.color}"></span>${team.manager}</span></div>
+        ${team.motto ? `<div class="tag-flavor" style="margin-top:6px;">"${team.motto}"</div>` : ''}
+      ` : `
+        <div class="perf"></div>
+        <button class="btn btn-sm btn-violet" data-claim="${idx}">Claim this ticket</button>
+        <div class="ticket-form" id="form-${idx}">
+          <input type="text" placeholder="Team name" id="tname-${idx}">
+          <input type="text" placeholder="Manager name" id="mname-${idx}">
+          <div class="row">
+            <input type="color" id="tcolor-${idx}" value="#c0392b">
+            <input type="text" placeholder="Team motto (optional)" id="tmotto-${idx}" style="flex:1;">
+          </div>
+          <button class="btn btn-sm btn-primary" data-submit="${idx}">Lock in team</button>
+        </div>
+      `}
+    `;
+    grid.appendChild(el);
+  });
+
+  grid.querySelectorAll('[data-claim]').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      document.getElementById('form-'+b.dataset.claim).classList.add('show');
+      b.style.display='none';
+    });
+  });
+  grid.querySelectorAll('[data-submit]').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const idx = b.dataset.submit;
+      const name = document.getElementById('tname-'+idx).value.trim();
+      const manager = document.getElementById('mname-'+idx).value.trim();
+      const color = document.getElementById('tcolor-'+idx).value;
+      const motto = document.getElementById('tmotto-'+idx).value.trim();
+      if(!name || !manager){ showToast('Team name and manager name are required.'); return; }
+      state.teams[idx].claimed = true;
+      state.teams[idx].name = name;
+      state.teams[idx].manager = manager;
+      state.teams[idx].color = color;
+      state.teams[idx].motto = motto;
+      renderTickets();
+      renderHeaderBadge();
+      renderOrderRows();
+      renderDraftOrderStrip();
+      renderRosters();
+      renderDiceScoreGrid();
+      showToast(`${name} is locked into ticket #${state.teams[idx].slot}.`);
+    });
+  });
+}
+
+function renderHeaderBadge(){
+  const claimed = state.teams.filter(t=>t.claimed).length;
+  document.getElementById('headerBadge').innerHTML = `<b>${claimed} / 12</b> teams locked in`;
+  document.getElementById('statTeams').textContent = claimed+"/12";
+  const pct = (claimed/TEAM_COUNT)*100;
+  document.getElementById('joinProgressFill').style.width = pct+'%';
+  document.getElementById('joinProgressText').textContent = `${claimed} of 12 slots claimed`;
+}
+
+/* =========================================================
+   DRAFT ORDER (manual entry — Smash Bros. elimination result)
+========================================================= */
+function teamLabel(slotIdx){
+  const t = state.teams[slotIdx];
+  return t.claimed ? t.name : `Team ${slotIdx+1} (unclaimed)`;
+}
+function teamColor(slotIdx){
+  const t = state.teams[slotIdx];
+  return t.claimed ? t.color : '#a8a190';
+}
+
+function renderOrderRows(){
+  const wrap = document.getElementById('orderRows');
+  wrap.innerHTML = '';
+  const current = state.draftOrder || Array(TEAM_COUNT).fill('');
+  for(let i=0;i<TEAM_COUNT;i++){
+    const row = document.createElement('div');
+    row.className = 'order-row';
+    const opts = ['<option value="">— choose —</option>']
+      .concat(state.teams.map((t,idx)=>`<option value="${idx}" ${String(current[i])===String(idx)?'selected':''}>${teamLabel(idx)}</option>`));
+    row.innerHTML = `<span class="pos-num">${i+1}.</span><select data-order-pos="${i}" ${state.draftStarted?'disabled':''}>${opts.join('')}</select>`;
+    wrap.appendChild(row);
+  }
+  document.getElementById('lockOrderBtn').disabled = state.draftStarted;
+  document.getElementById('fillRandomBtn').disabled = state.draftStarted;
+  const note = document.getElementById('orderLockedNote');
+  if(state.orderLocked){
+    note.style.display='block';
+    note.textContent = state.draftStarted ? 'Order locked — the draft is underway.' : 'Order locked. You can still re-lock a new order until the first pick is made.';
+  } else {
+    note.style.display='none';
+  }
+}
+
+document.getElementById('fillRandomBtn').addEventListener('click', ()=>{
+  const arr = Array.from({length:TEAM_COUNT}, (_,i)=>i);
+  for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; }
+  document.querySelectorAll('[data-order-pos]').forEach((sel,i)=>{ sel.value = arr[i]; });
+});
+
+document.getElementById('lockOrderBtn').addEventListener('click', ()=>{
+  const selects = Array.from(document.querySelectorAll('[data-order-pos]'));
+  const values = selects.map(s=>s.value);
+  if(values.some(v=>v==='')){ showToast('Fill in all 12 pick positions first.'); return; }
+  const asNums = values.map(Number);
+  const uniqueCheck = new Set(asNums);
+  if(uniqueCheck.size !== TEAM_COUNT){ showToast('Each team can only appear once in the order.'); return; }
+  state.draftOrder = asNums;
+  state.orderLocked = true;
+  renderOrderRows();
+  renderOnClock();
+  renderDraftOrderStrip();
+  renderRosters();
+  showToast('Draft order locked in.');
+});
+
+/* =========================================================
+   DRAFT ROOM
+========================================================= */
+function currentSlotIndex(){
+  if(!state.draftOrder) return null;
+  const round = Math.floor(state.currentPick / TEAM_COUNT);
+  const posInRound = state.currentPick % TEAM_COUNT;
+  const order = (round % 2 === 0) ? state.draftOrder : [...state.draftOrder].reverse();
+  return order[posInRound];
+}
+
+function renderOnClock(){
+  const totalPicks = state.totalRounds * TEAM_COUNT;
+  if(!state.draftOrder){
+    document.getElementById('onClockTeam').textContent = 'Set the order to begin';
+    document.getElementById('pickMeta').textContent = 'ROUND — · PICK —';
+    return;
+  }
+  if(state.currentPick >= totalPicks){
+    document.getElementById('onClockTeam').textContent = 'Draft complete';
+    document.getElementById('pickMeta').textContent = `${totalPicks} picks made`;
+    return;
+  }
+  const slot = currentSlotIndex();
+  document.getElementById('onClockTeam').textContent = teamLabel(slot);
+  const round = Math.floor(state.currentPick/TEAM_COUNT)+1;
+  const pickInRound = (state.currentPick % TEAM_COUNT)+1;
+  document.getElementById('pickMeta').textContent = `ROUND ${round} · PICK ${pickInRound} (#${state.currentPick+1} overall)`;
+  document.getElementById('statPicks').textContent = state.picks.length;
+}
+
+function renderDraftOrderStrip(){
+  const strip = document.getElementById('orderStrip');
+  strip.innerHTML='';
+  if(!state.draftOrder) return;
+  const curSlot = currentSlotIndex();
+  state.draftOrder.forEach((slot,i)=>{
+    const chip = document.createElement('div');
+    chip.className = 'order-chip' + (slot===curSlot && state.currentPick < state.totalRounds*TEAM_COUNT ? ' now' : '');
+    chip.textContent = `${i+1}. ${teamLabel(slot)}`;
+    strip.appendChild(chip);
+  });
+}
+
+function renderPosFilters(){
+  const wrap = document.getElementById('posFilters');
+  wrap.innerHTML='';
+  const all = ['ALL',...POSITIONS];
+  all.forEach(p=>{
+    const b = document.createElement('button');
+    b.className = 'chip-filter' + (state.posFilter===p ? ' active' : '');
+    b.textContent = p==='ALL' ? 'All' : POS_LABEL[p];
+    b.addEventListener('click', ()=>{ state.posFilter=p; renderPool(); renderPosFilters(); });
+    wrap.appendChild(b);
+  });
+}
+
+function renderPool(){
+  const body = document.getElementById('poolBody');
+  body.innerHTML='';
+  const totalPicks = state.totalRounds*TEAM_COUNT;
+  const draftOver = state.currentPick >= totalPicks;
+  const noOrder = !state.draftOrder;
+  let list = state.players.filter(p=>!p.drafted);
+  if(state.posFilter!=='ALL') list = list.filter(p=>p.pos===state.posFilter);
+  if(state.searchTerm) list = list.filter(p=>p.name.toLowerCase().includes(state.searchTerm));
+  list.slice(0,150).forEach(p=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${p.name}</td>
+      <td><span class="pos-pill pos-${p.pos}">${POS_LABEL[p.pos]}</span></td>
+      <td>${p.cp.toFixed(1)}</td>
+      <td class="tag-flavor">${p.tag}</td>
+      <td><button class="draft-btn" data-draft="${p.id}" ${draftOver||noOrder?'disabled':''}>Draft</button></td>
+    `;
+    body.appendChild(tr);
+  });
+  body.querySelectorAll('[data-draft]').forEach(b=>{
+    b.addEventListener('click', ()=> draftPlayer(parseInt(b.dataset.draft)));
+  });
+}
+
+function draftPlayer(playerId){
+  const totalPicks = state.totalRounds*TEAM_COUNT;
+  if(!state.draftOrder || state.currentPick >= totalPicks) return;
+  const player = state.players.find(p=>p.id===playerId);
+  if(!player || player.drafted) return;
+  const slot = currentSlotIndex();
+  player.drafted = true;
+  state.picks.push({slot, player});
+  state.draftStarted = true;
+  state.currentPick++;
+  renderPool();
+  renderOnClock();
+  renderDraftOrderStrip();
+  renderRosters();
+  renderOrderRows();
+  resetTimer(true);
+  if(state.currentPick >= totalPicks) showToast('The draft is complete. Good luck out there.');
+}
+
+function renderRosters(){
+  const wrap = document.getElementById('rostersWrap');
+  wrap.innerHTML='';
+  const curSlot = state.draftOrder ? currentSlotIndex() : null;
+  state.teams.forEach((team, idx)=>{
+    const picksForTeam = state.picks.filter(p=>p.slot===idx).map(p=>p.player);
+    const card = document.createElement('div');
+    card.className = 'roster-card' + (idx===curSlot && state.currentPick < state.totalRounds*TEAM_COUNT ? ' current' : '');
+    card.innerHTML = `
+      <h4>${teamLabel(idx)} <span class="swatch" style="background:${teamColor(idx)}"></span></h4>
+      <div class="roster-list">
+        ${picksForTeam.length ? picksForTeam.map(p=>`<span class="roster-pick">${POS_LABEL[p.pos]} ${p.name}</span>`).join('') : '<span style="color:#a8a190;">No picks yet</span>'}
+      </div>
+    `;
+    wrap.appendChild(card);
+  });
+}
+
+document.getElementById('resetDraftBtn').addEventListener('click', ()=>{
+  state.players = generatePlayers();
+  state.picks = [];
+  state.currentPick = 0;
+  state.draftStarted = false;
+  renderPool(); renderOnClock(); renderDraftOrderStrip(); renderRosters(); renderOrderRows();
+  resetTimer(false);
+  showToast('Draft reset. Free agent pool refreshed.');
+});
+document.getElementById('autopickBtn').addEventListener('click', ()=>{
+  const totalPicks = state.totalRounds*TEAM_COUNT;
+  if(!state.draftOrder || state.currentPick >= totalPicks){ showToast('No active pick to autopick.'); return; }
+  const best = state.players.filter(p=>!p.drafted).sort((a,b)=>b.cp-a.cp)[0];
+  if(best){ draftPlayer(best.id); showToast(`Autopicked ${best.name} — time's up.`); }
+});
+document.getElementById('playerSearch').addEventListener('input', (e)=>{
+  state.searchTerm = e.target.value.toLowerCase();
+  renderPool();
+});
+
+/* =========================================================
+   90-SECOND PICK TIMER
+========================================================= */
+function formatTime(s){
+  const m = Math.floor(s/60), sec = s%60;
+  return `${m}:${String(sec).padStart(2,'0')}`;
+}
+function tickTimer(){
+  state.timer.seconds--;
+  const disp = document.getElementById('timerDisplay');
+  disp.textContent = formatTime(Math.max(state.timer.seconds,0));
+  disp.classList.toggle('low', state.timer.seconds<=10 && state.timer.seconds>0);
+  if(state.timer.seconds<=0){
+    clearInterval(state.timer.interval);
+    state.timer.running=false;
+    disp.textContent = "TIME'S UP";
+    document.getElementById('timerStartBtn').textContent='Start';
+  }
+}
+function startTimer(){
+  if(state.timer.running) return;
+  state.timer.running = true;
+  document.getElementById('timerStartBtn').textContent='Pause';
+  state.timer.interval = setInterval(tickTimer, 1000);
+}
+function pauseTimer(){
+  state.timer.running = false;
+  document.getElementById('timerStartBtn').textContent='Start';
+  clearInterval(state.timer.interval);
+}
+function resetTimer(autoStart){
+  clearInterval(state.timer.interval);
+  state.timer.seconds = 90;
+  state.timer.running = false;
+  const disp = document.getElementById('timerDisplay');
+  disp.textContent = formatTime(90);
+  disp.classList.remove('low');
+  document.getElementById('timerStartBtn').textContent='Start';
+  if(autoStart) startTimer();
+}
+document.getElementById('timerStartBtn').addEventListener('click', ()=>{
+  state.timer.running ? pauseTimer() : startTimer();
+});
+document.getElementById('timerResetBtn').addEventListener('click', ()=> resetTimer(false));
+
+/* =========================================================
+   DICE ROLL OF BETRAYAL — automated trickle-down execution
+========================================================= */
+const DICE_SLOTS = {1:'QB', 2:'RB1', 3:'RB2', 4:'WR1', 5:'WR2', 6:'TE', 7:'FLEX'};
+const diceScores = {}; // teamIdx -> score
+
+function getStartingLineup(teamIdx){
+  const picks = state.picks.filter(p=>p.slot===teamIdx).map(p=>p.player);
+  const byPos = pos => picks.filter(p=>p.pos===pos).sort((a,b)=>b.cp-a.cp);
+  const qbs = byPos('QB'), rbs = byPos('RB'), wrs = byPos('WR'), tes = byPos('TE');
+  const lineup = {
+    QB: qbs[0] || null,
+    RB1: rbs[0] || null,
+    RB2: rbs[1] || null,
+    WR1: wrs[0] || null,
+    WR2: wrs[1] || null,
+    TE: tes[0] || null
+  };
+  const used = new Set(Object.values(lineup).filter(Boolean).map(p=>p.id));
+  const flexPool = [...rbs.slice(2), ...wrs.slice(2), ...tes.slice(1)].filter(p=>!used.has(p.id)).sort((a,b)=>b.cp-a.cp);
+  lineup.FLEX = flexPool[0] || null;
+  return lineup;
+}
+
+function renderDiceScoreGrid(){
+  const grid = document.getElementById('diceScoreGrid');
+  grid.innerHTML = '';
+  state.teams.forEach((t,idx)=>{
+    const row = document.createElement('div');
+    row.className = 'score-input-row';
+    row.innerHTML = `<span>${teamLabel(idx)}</span><input type="number" min="0" step="0.1" data-dice-score="${idx}" value="${diceScores[idx] ?? ''}" placeholder="0">`;
+    grid.appendChild(row);
+  });
+  grid.querySelectorAll('[data-dice-score]').forEach(inp=>{
+    inp.addEventListener('input', ()=>{ diceScores[inp.dataset.diceScore] = parseFloat(inp.value)||0; });
+  });
+}
+
+document.getElementById('randomScoresBtn').addEventListener('click', ()=>{
+  state.teams.forEach((t,idx)=>{ diceScores[idx] = Math.round(Math.random()*60*10)/10; });
+  renderDiceScoreGrid();
+});
+
+document.getElementById('rollDiceBtn').addEventListener('click', ()=>{
+  if(state.picks.length===0){ showToast('Draft some rosters first — there are no players to move yet.'); return; }
+  const scored = state.teams.map((t,idx)=>({ idx, score: diceScores[idx] ?? 0 }));
+  // rank descending by score; tie-break by team slot index for determinism
+  scored.sort((a,b)=> b.score - a.score || a.idx - b.idx);
+
+  const dieRoll = Math.floor(Math.random()*7)+1;
+  const slotKey = DICE_SLOTS[dieRoll];
+
+  const lineups = {};
+  scored.forEach(s=> lineups[s.idx] = getStartingLineup(s.idx));
+
+  const missing = scored.filter(s => !lineups[s.idx][slotKey]);
+  if(missing.length){
+    document.getElementById('diceResult').innerHTML = `<div class="callout"><b>Rolled ${dieRoll} → ${slotKey}.</b> Can't run the trickle — ${missing.length} team(s) don't have a player filling ${slotKey} yet. Draft more players and try again.</div>`;
+    return;
+  }
+
+  // players in rank order (rank 0 = highest scorer ... rank 11 = lowest)
+  const playersInRankOrder = scored.map(s => lineups[s.idx][slotKey]);
+  // rotate: rank i's player goes to rank i+1 (wrap last -> first)
+  const rotated = [playersInRankOrder[playersInRankOrder.length-1], ...playersInRankOrder.slice(0, -1)];
+
+  const moves = [];
+  scored.forEach((s, i)=>{
+    const incoming = rotated[i];
+    const outgoing = playersInRankOrder[i];
+    if(incoming.id !== outgoing.id){
+      // give this team's outgoing player to the next-ranked team, and assign incoming player to this team
+      const pickEntry = state.picks.find(p=>p.player.id===incoming.id);
+      if(pickEntry) pickEntry.slot = s.idx;
+      moves.push({ rank:i+1, from: scored[(i-1+scored.length)%scored.length].idx, to: s.idx, player: incoming });
+    }
+  });
+
+  renderRosters();
+  renderDiceResult(dieRoll, slotKey, scored, moves);
+  showToast(`Rolled ${dieRoll} → ${slotKey}. The trickle is complete.`);
+});
+
+function renderDiceResult(dieRoll, slotKey, scored, moves){
+  const box = document.getElementById('diceResult');
+  const rows = scored.map((s,i)=>{
+    const mv = moves.find(m=>m.to===s.idx);
+    const line = mv
+      ? `${teamLabel(s.idx)} (rank ${i+1}, ${s.score} pts) receives <b>${mv.player.name}</b> from ${teamLabel(mv.from)}`
+      : `${teamLabel(s.idx)} (rank ${i+1}, ${s.score} pts) keeps their own ${slotKey}`;
+    return `<div class="dice-log-row"><span>${line}</span></div>`;
+  }).join('');
+  box.innerHTML = `<div class="dice-log"><h4>Rolled ${dieRoll} → ${slotKey}. Trickle results, highest scorer to lowest:</h4>${rows}</div>`;
+}
+
+/* =========================================================
+   RULEBOOK — WEEKLY INSANITY
+========================================================= */
+const CORE_CLAUSES = [
+  {title:"The Dice Roll of Betrayal", text:"Every Tuesday morning, a 7-sided die is rolled (1=QB, 2=RB1, 3=RB2, 4=WR1, 5=WR2, 6=TE, 7=FLEX). Rank every team by that week's score. The top scorer's player in that slot trickles down to the 2nd-place team, 2nd's trickles to 3rd, and so on down the standings — until the lowest-scoring team's player wraps all the way around to the highest scorer.", core:true},
+  {title:"Wandering Kickers", text:"Kickers are automatically swapped out each week — no team may use the same kicker twice in a season.", core:true},
+  {title:"Combo-Breaker Rain Showers", text:"Win three weeks in a row and it starts 'raining' on your team: receptions stop earning points and your scoring reverts to Standard (no PPR) until the streak breaks.", core:true},
+  {title:"The King's Blessing", text:"The single highest-scoring player of the week loses 10 points the following week — that player's owner hands those 10 points to a team of their choosing, by Thursday 12:01am.", core:true},
+  {title:"The Urchin's Hope", text:"The single lowest-scoring player of the week may pull one benched player back into scoring for the following week, owner's choice, by Thursday 12:01am.", core:true},
+  {title:"The Book of Rules", text:"Rules can be added or changed mid-season with a majority vote. Whoever proposes the change adds a shotgunned beer to their pile, payable at the season-end banquet.", core:true}
+];
+
+function initClauses(){
+  state.clauses = CORE_CLAUSES.map(c=>({title:c.title, text:c.text, enabled:true, core:true, proposer:null}));
+}
+
+function renderClauses(){
+  const list = document.getElementById('insanityList');
+  list.innerHTML='';
+  state.clauses.forEach((c,i)=>{
+    const el = document.createElement('div');
+    el.className='chaos-clause';
+    el.innerHTML = `
+      <div>
+        <div class="cc-title">${c.title}</div>
+        <p>${c.text}</p>
+        ${c.proposer ? `<p class="tag-flavor" style="margin-top:4px;">Proposed by ${c.proposer}</p>` : ''}
+      </div>
+      <label class="switch">
+        <input type="checkbox" ${c.enabled?'checked':''} data-toggle="${i}">
+        <span class="slider-toggle"></span>
+      </label>
+    `;
+    list.appendChild(el);
+  });
+  list.querySelectorAll('[data-toggle]').forEach(inp=>{
+    inp.addEventListener('change', ()=>{
+      state.clauses[inp.dataset.toggle].enabled = inp.checked;
+      updateClauseStat();
+    });
+  });
+  updateClauseStat();
+}
+function updateClauseStat(){
+  document.getElementById('statClauses').textContent = state.clauses.filter(c=>c.enabled).length;
+}
+
+document.getElementById('addClauseBtn').addEventListener('click', ()=>{
+  const nameInp = document.getElementById('customClauseName');
+  const textInp = document.getElementById('customClauseInput');
+  const name = nameInp.value.trim();
+  const text = textInp.value.trim();
+  if(!name || !text){ showToast('Add your name and the rule text first.'); return; }
+  state.clauses.push({title:`House Rule — proposed by ${name}`, text, enabled:true, core:false, proposer:name});
+  addToPile(name, 1);
+  renderClauses();
+  renderPile();
+  nameInp.value=''; textInp.value='';
+  showToast(`Rule proposed. ${name} owes the pile one more shotgun.`);
+});
+
+/* =========================================================
+   SHOTGUN PILE
+========================================================= */
+function addToPile(name, count){
+  if(!name) return;
+  state.shotgunPile[name] = (state.shotgunPile[name]||0) + count;
+  updatePileStat();
+}
+function updatePileStat(){
+  const total = Object.values(state.shotgunPile).reduce((a,b)=>a+b,0);
+  document.getElementById('statPile').textContent = total;
+}
+function renderPile(){
+  const table = document.getElementById('pileTable');
+  const entries = Object.entries(state.shotgunPile);
+  if(entries.length===0){
+    table.innerHTML = '<tr><td style="padding:8px 0; color:var(--storm);">No one owes shotguns yet.</td></tr>';
+    return;
+  }
+  table.innerHTML = '<tr><th>Name</th><th>Shotguns owed</th></tr>' +
+    entries.map(([name,count])=>`<tr><td>${name}</td><td>${count}</td></tr>`).join('');
+}
+document.getElementById('pileAddBtn').addEventListener('click', ()=>{
+  const name = document.getElementById('pileName').value.trim();
+  const count = parseInt(document.getElementById('pileCount').value)||1;
+  if(!name){ showToast('Enter a name first.'); return; }
+  addToPile(name, count);
+  renderPile();
+  document.getElementById('pileName').value='';
+  showToast(`Added ${count} shotgun(s) to ${name}'s pile.`);
+});
+
+/* =========================================================
+   ROSTER FORMAT SAVE
+========================================================= */
+function recalcRosterTotal(){
+  const ids = ['r_QB','r_RB','r_WR','r_TE','r_FLEX','r_DST','r_K','r_BENCH'];
+  let total = 0;
+  ids.forEach(id=> total += parseInt(document.getElementById(id).value)||0 );
+  return total;
+}
+document.getElementById('saveRosterBtn').addEventListener('click', ()=>{
+  if(state.picks.length>0){ showToast("Can't change roster format mid-draft — reset the draft first."); return; }
+  const total = recalcRosterTotal();
+  state.totalRounds = total;
+  document.getElementById('rosterTotal').textContent = total;
+  document.getElementById('roundsBadge').textContent = `${total} rounds`;
+  renderOnClock();
+  showToast(`Roster format saved — draft will run ${total} rounds.`);
+});
+document.querySelectorAll('.roster-inputs input').forEach(inp=>{
+  inp.addEventListener('input', ()=>{ document.getElementById('rosterTotal').textContent = recalcRosterTotal(); });
+});
+
+/* =========================================================
+   INIT
+========================================================= */
+function init(){
+  state.players = generatePlayers();
+  renderTickets();
+  renderHeaderBadge();
+  renderOrderRows();
+  renderPosFilters();
+  renderPool();
+  renderOnClock();
+  renderDraftOrderStrip();
+  renderRosters();
+  initClauses();
+  renderClauses();
+  renderPile();
+  renderDiceScoreGrid();
+  document.getElementById('roundsBadge').textContent = `${state.totalRounds} rounds`;
+  document.getElementById('timerDisplay').textContent = formatTime(90);
+}
+init();
+</script>
+</body>
+</html>
